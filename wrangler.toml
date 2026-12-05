@@ -1,0 +1,72 @@
+# Pikiran v2 — Cloudflare Pages (advanced mode, _worker.js) + D1 + R2
+# Satu Worker melayani API (/api/*) dan frontend statis (hasil build Vite).
+# File ini menunjuk ke resource PREVIEW (proyek Pages "pikiran-v2",
+# D1 pikiran-v2-preview-db, R2 pikiran-v2-preview-avatars) — deploy preview
+# 2026-12-05. JANGAN pakai file ini untuk produksi: saat cutover ke
+# pikiran.pages.dev, ganti binding ke D1/R2 produksi (lihat MIGRATION.md).
+
+name = "pikiran-v2"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Entri Pages advanced mode (dibangun ke web/dist/_worker.js oleh esbuild).
+main = "api/src/pages-entry.ts"
+
+# Frontend statis (hasil `npm run build` di ./web).
+# SPA fallback: route yang bukan /api/* dan bukan file statis dilayani index.html
+# (juga ditangani pages-entry.ts — keduanya aman berdampingan).
+[assets]
+directory = "./web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# Database D1 PREVIEW untuk v2 (proyek Pages "pikiran-v2", BUKAN live).
+# Dibuat 2026-12-05 untuk deploy preview; semua migrasi 0001–0005 diterapkan.
+# Produksi nanti memakai D1 BARU "pikiran-v2-db" (database_id diisi saat cutover).
+[[d1_databases]]
+binding = "DB"
+database_name = "pikiran-v2-preview-db"
+database_id = "6120b9bd-0354-4e09-8b35-5a6813f143b3"
+
+# Foto profil — bucket R2 PREVIEW (proyek Pages "pikiran-v2", BUKAN pikiran-avatars live).
+[[r2_buckets]]
+binding = "AVATARS"
+bucket_name = "pikiran-v2-preview-avatars"
+
+# Pengiriman email kode verifikasi (Cloudflare Email Sending).
+# Hanya aktif bila EMAIL_MODE=live (butuh Workers Paid + domain pengirim terverifikasi).
+[[send_email]]
+name = "EMAIL"
+
+# Cron pembersihan (pending kedaluwarsa, soft-delete lama) — lihat pages-entry.ts.
+[triggers]
+crons = ["*/30 * * * *"]
+
+[vars]
+# Client ID Google OAuth untuk "Lanjutkan dengan Google".
+# Client ID "Forum Diskusi Web" (sama dengan produksi pikiran.pages.dev).
+GOOGLE_CLIENT_ID = "165797532023-5beesh81ftev7759de73ammvfvtdafj8.apps.googleusercontent.com"
+
+# Alamat pengirim email (dipakai hanya bila EMAIL_MODE=live).
+# Isi saat domain pengirim + Workers Paid siap, mis. "noreply@pikiran.id".
+EMAIL_FROM = ""
+
+# Mode pengiriman email kode verifikasi: "deferred" (default) atau "live".
+# deferred = kode dibuat & di-hash normal, pengiriman dilewati; UI menjelaskan
+# pendaftaran manual aktif penuh setelah Workers Paid + domain pengirim siap.
+# Google OAuth tetap jalur utama dan berfungsi penuh di paket gratis.
+EMAIL_MODE = "deferred"
+
+# HANYA lokal, JANGAN pernah aktif di produksi: bila "1", respons
+# register/resend menyertakan kode verifikasi untuk pengujian alur ujung-ke-ujung.
+DEV_SHOW_CODE = "0"
+
+# Parameter argon2id (hash-wasm). Default kuat; turunkan via env untuk dev
+# bila terlalu berat di free-tier — params produksi (Paid) tetap default ini.
+HASH_MEM_KIB = "19456"
+HASH_ITERATIONS = "2"
+HASH_PARALLELISM = "1"
+
+# Secret untuk route manual /api/cron/cleanup — JANGAN isi di sini untuk produksi.
+# Set sebagai secret saat deploy:  npx wrangler secret put CRON_SECRET
+CRON_SECRET = ""
