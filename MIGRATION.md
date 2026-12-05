@@ -1,14 +1,20 @@
 # Rencana Migrasi Data Live v1 → v2
 
-> ⛔⛔⛔ **JANGAN DIJALANKAN — RENCANA SAJA** ⛔⛔⛔
->
-> Dokumen ini HANYA rencana. Migrasi dijalankan **HANYA atas perintah
-> parent**, setelah v2 siap deploy dan setelah backup data live dibuat.
-> Menjalankan langkah di bawah tanpa perintah parent dapat merusak data
-> live forum yang sedang berjalan di `pikiran.pages.dev`.
->
-> JANGAN sentuh: Pages project `pikiran`, D1 `forum-curhat-db`, R2
-> `pikiran-avatars` (kecuali baca), repo GitHub `hansheng589/pikiran-forum`.
+> ✅ **SUDAH DIJALANKAN — 2026-12-05 (cutover produksi).** Dokumen ini
+> adalah catatan pelaksanaan. Target migrasi: D1 BARU `pikiran-v2-db`
+> (`197220d1-f2d1-4159-94b3-5cc4307c116a`), BUKAN D1 live lama
+> `forum-curhat-db` — migrasi in-place ke `forum-curhat-db` TIDAK MUNGKIN
+> karena tabel v1 (`posts`, `sessions`, `follows`) sudah ada dengan skema
+> berbeda dan migrasi 0001 memakai `CREATE TABLE` biasa (akan gagal).
+> D1 live lama TIDAK PERNAH ditulis; backup SQL-nya tersimpan di
+> `backup-v1-2026-12-05.sql` (11 baris). Hasil: 2 pengguna (khenchiz =
+> admin, Han Sheng = user), 2 postingan, 2 komentar, 2 reaksi, 1 follow —
+> sama persis dengan hitungan v1. Hash password PBKDF2 lama dikodekan
+> `pbkdf2$100000$…` (upgrade transparan ke argon2id saat login pertama).
+> Catatan: saat migrasi dijalankan, live v1 ternyata sudah berisi 2 anggota
+> + 2 postingan (bukan 1 anggota + 0 seperti asumsi awal) — keduanya
+> dimigrasikan; `whatsapp` TIDAK dimigrasikan (tidak ada kolomnya di v2);
+> sesi v1 TIDAK dimigrasikan (kedua pengguna login ulang di v2).
 
 ## Keadaan data live (2026-12-05, dari PLAN.md §8)
 

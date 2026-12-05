@@ -1,9 +1,8 @@
 # Pikiran v2 — Cloudflare Pages (advanced mode, _worker.js) + D1 + R2
 # Satu Worker melayani API (/api/*) dan frontend statis (hasil build Vite).
-# File ini menunjuk ke resource PREVIEW (proyek Pages "pikiran-v2",
-# D1 pikiran-v2-preview-db, R2 pikiran-v2-preview-avatars) — deploy preview
-# 2026-12-05. JANGAN pakai file ini untuk produksi: saat cutover ke
-# pikiran.pages.dev, ganti binding ke D1/R2 produksi (lihat MIGRATION.md).
+# File ini menunjuk ke resource PRODUKSI (proyek Pages "pikiran",
+# pikiran.pages.dev, D1 pikiran-v2-db, R2 pikiran-avatars) — cutover
+# 2026-12-05. Preview (proyek "pikiran-v2") tetap ada sebagai cadangan.
 
 name = "pikiran-v2"
 compatibility_date = "2025-06-01"
@@ -20,18 +19,17 @@ directory = "./web/dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 
-# Database D1 PREVIEW untuk v2 (proyek Pages "pikiran-v2", BUKAN live).
-# Dibuat 2026-12-05 untuk deploy preview; semua migrasi 0001–0005 diterapkan.
-# Produksi nanti memakai D1 BARU "pikiran-v2-db" (database_id diisi saat cutover).
+# Database D1 PRODUKSI untuk v2 (proyek Pages "pikiran", pikiran.pages.dev).
+# Dibuat 2026-12-05 saat cutover; migrasi 0001–0005 + data v1 dimigrasikan.
 [[d1_databases]]
 binding = "DB"
-database_name = "pikiran-v2-preview-db"
-database_id = "6120b9bd-0354-4e09-8b35-5a6813f143b3"
+database_name = "pikiran-v2-db"
+database_id = "197220d1-f2d1-4159-94b3-5cc4307c116a"
 
-# Foto profil — bucket R2 PREVIEW (proyek Pages "pikiran-v2", BUKAN pikiran-avatars live).
+# Foto profil — bucket R2 PRODUKSI (sama dengan v1, file avatar lama tetap valid).
 [[r2_buckets]]
 binding = "AVATARS"
-bucket_name = "pikiran-v2-preview-avatars"
+bucket_name = "pikiran-avatars"
 
 # Pengiriman email kode verifikasi (Cloudflare Email Sending).
 # Hanya aktif bila EMAIL_MODE=live (butuh Workers Paid + domain pengirim terverifikasi).
@@ -67,6 +65,5 @@ HASH_MEM_KIB = "19456"
 HASH_ITERATIONS = "2"
 HASH_PARALLELISM = "1"
 
-# Secret untuk route manual /api/cron/cleanup — JANGAN isi di sini untuk produksi.
-# Set sebagai secret saat deploy:  npx wrangler secret put CRON_SECRET
-CRON_SECRET = ""
+# Secret untuk route manual /api/cron/cleanup — JANGAN isi di sini.
+# Diset sebagai secret di proyek Pages "pikiran" (bukan di file ini).
