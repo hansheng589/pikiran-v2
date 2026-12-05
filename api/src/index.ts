@@ -1455,9 +1455,14 @@ app.get("/api/me/export", async (c) => {
 
 // ---------------------------------------------------------------------------
 // GET /api/avatars/:key — sajikan gambar dari R2 (cache publik 1 hari)
-// ---------------------------------------------------------------------------
+// Dua bentuk key diterima:
+//   - v2: nama file acak saja, mis. "1caabb97-....jpg" (upload baru).
+//   - v1 (legacy, hasil migrasi 2026-12-05): "avatars/<uuid-user>/<uuid-file>.jpg"
+//     — akun lama menyimpan path lengkap; kedua bentuk menunjuk objek R2 yang
+//     sama-sama valid. Regex tetap ketat (UUID + ekstensi gambar saja) sehingga
+//     tidak ada path traversal.
 const AVATAR_KEY_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(webp|jpg|jpeg|png)$/i;
+  /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|avatars\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(webp|jpg|jpeg|png)$/i;
 
 app.get("/api/avatars/:key", async (c) => {
   const key = c.req.param("key");
